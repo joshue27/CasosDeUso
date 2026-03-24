@@ -1,0 +1,224 @@
+﻿<!DOCTYPE html>
+<html lang="es-419">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Language" content="es-419">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editor UML de Casos de Uso</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand-block">
+        <div class="brand-logo-shell">
+          <img class="brand-logo" src="brand-logo.svg" alt="Logo del editor UML de casos de uso">
+        </div>
+        <p class="brand-kicker">Editor de Casos de Uso UMG</p>
+
+        <h1>Casos de Uso</h1>
+        <p class="brand-copy">
+          Administra páginas, nodos, relaciones y fichas de casos de uso desde este panel de control,
+          mientras el diagrama se mantiene al lado para que tengas una visibilidad completa.
+        </p>
+      </div>
+
+      <section class="panel-card">
+        <div class="panel-head">
+          <h2>Páginas</h2>
+          <button id="addPageBtn" class="tool-button primary-action" type="button">Nueva página</button>
+        </div>
+        <label class="field-label" for="pageLevel">Color de nueva página</label>
+        <select id="pageLevel">
+          <option value="white">Blanco</option>
+          <option value="kite">Cometa</option>
+          <option value="blue" selected>Azul</option>
+          <option value="indigo">Índigo</option>
+          <option value="black">Negro</option>
+        </select>
+        <div id="pageList" class="page-list"></div>
+        <button id="deletePageBtn" class="tool-button danger-action wide-action" type="button">Eliminar página activa</button>
+      </section>
+
+      <section class="panel-card">
+        <h2>Elementos</h2>
+        <div class="tool-grid">
+          <button id="addActorBtn" class="tool-button" type="button">Actor</button>
+          <button id="addUseCaseBtn" class="tool-button" type="button">Caso de uso</button>
+        </div>
+        <p class="panel-hint">
+          Los casos nuevos heredan el nivel de la página activa. Si necesitas otro nivel, cámbialo luego desde la ficha del documento.
+        </p>
+      </section>
+
+      <section class="panel-card">
+        <div class="panel-head">
+          <h2>Relaciones</h2>
+          <span class="panel-tag">UML</span>
+        </div>
+        <label class="field-label" for="relationType">Tipo de relación</label>
+        <select id="relationType">
+          <option value="association">Asociación</option>
+          <option value="include">Include</option>
+          <option value="extend">Extend</option>
+          <option value="general">Generalización</option>
+        </select>
+        <button id="activateRelationBtn" class="tool-button wide-action" type="button">Conectar nodos</button>
+        <p class="panel-hint">Selecciona el origen y el destino dentro del diagrama para crear la relación.</p>
+      </section>
+
+      <section class="panel-card">
+        <div class="panel-head">
+          <h2>Edición</h2>
+          <span id="selectionChip" class="panel-tag panel-tag-muted">Sin selección</span>
+        </div>
+        <p id="selectionSummary" class="panel-copy">
+          Selecciona un nodo para eliminarlo. Al borrar un nodo también se eliminan sus relaciones.
+        </p>
+        <button id="deleteNodeBtn" class="tool-button danger-action" type="button">Eliminar nodo seleccionado</button>
+      </section>
+
+      <section class="panel-card">
+        <div class="panel-head">
+          <h2>Relaciones actuales</h2>
+          <span id="relationCountTag" class="panel-tag panel-tag-muted">0</span>
+        </div>
+        <div id="relationList" class="relation-list"></div>
+      </section>
+
+      <section class="panel-card">
+        <h2>Plantillas</h2>
+        <label class="field-label" for="examplePreset">Nivel o conjunto</label>
+        <select id="examplePreset">
+          <option value="all">Todos los niveles</option>
+          <option value="white">Blanco</option>
+          <option value="kite">Cometa</option>
+          <option value="blue">Azul</option>
+          <option value="indigo">Índigo</option>
+          <option value="black">Negro</option>
+        </select>
+        <button id="loadExamplesBtn" class="tool-button wide-action" type="button">Cargar ejemplos</button>
+        <p class="panel-hint">Genera páginas y colores de ejemplo basados en los niveles de Cockburn.</p>
+      </section>
+
+      <section class="panel-card">
+        <div class="panel-head">
+          <h2>Documento</h2>
+          <span id="documentLevelTag" class="panel-tag panel-tag-muted">Sin caso</span>
+        </div>
+        <p id="documentHint" class="panel-copy">
+          Selecciona un caso de uso para editar su ficha y generar el PDF de referencia.
+        </p>
+
+        <fieldset id="documentFields" class="document-fields" disabled>
+          <label class="field-label" for="docCode">Correlativo</label>
+          <input id="docCode" type="text" placeholder="Ej. CU-001">
+
+          <label class="field-label" for="docLevel">Nivel</label>
+          <select id="docLevel">
+            <option value="white">Blanco</option>
+            <option value="kite">Cometa</option>
+            <option value="blue">Azul</option>
+            <option value="indigo">Índigo</option>
+            <option value="black">Negro</option>
+          </select>
+
+          <label class="field-label" for="docActor">Actor principal</label>
+          <input id="docActor" type="text" placeholder="Ej. Cliente">
+
+          <label class="field-label" for="docTrigger">Iniciador</label>
+          <input id="docTrigger" type="text" placeholder="Ej. Solicitud del usuario">
+
+          <label class="field-label" for="docSummary">Resumen u objetivo</label>
+          <textarea id="docSummary" rows="3" placeholder="Objetivo principal del caso de uso"></textarea>
+
+          <label class="field-label" for="docSteps">Pasos</label>
+          <textarea id="docSteps" rows="5" placeholder="Un paso por línea"></textarea>
+
+          <label class="field-label" for="docPreconditions">Precondiciones</label>
+          <textarea id="docPreconditions" rows="3" placeholder="Estado requerido antes de iniciar"></textarea>
+
+          <label class="field-label" for="docAssumptions">Suposiciones</label>
+          <textarea id="docAssumptions" rows="3" placeholder="Suposiciones o reglas de contexto"></textarea>
+
+          <label class="field-label" for="docQuestions">Preguntas abiertas</label>
+          <textarea id="docQuestions" rows="3" placeholder="Dudas pendientes o reglas por confirmar"></textarea>
+
+          <button id="generateDocumentBtn" class="tool-button accent-action wide-action" type="button">
+            Generar documento PDF
+          </button>
+        </fieldset>
+      </section>
+
+      <section class="panel-card">
+        <h2>Acciones</h2>
+        <div class="tool-grid tool-grid-stack">
+          <div class="tool-grid">
+            <button id="undoBtn" class="tool-button" type="button">Deshacer</button>
+            <button id="redoBtn" class="tool-button" type="button">Rehacer</button>
+          </div>
+          <button id="autoLayoutBtn" class="tool-button" type="button">Ordenar automáticamente</button>
+          <button id="exportPdfBtn" class="tool-button accent-action" type="button">Exportar diagrama en PDF</button>
+        </div>
+      </section>
+
+      <div id="statusBar" class="status-bar" role="status">Listo para crear tu diagrama.</div>
+      <div class="sidebar-footer">
+        Desarrollado por Josué Pedroza.<br>
+        Referencia base (APA 7): Kendall, K. E., & Kendall, J. E. (2011). <em>Análisis y diseño de sistemas</em> (8.ª ed.). Pearson Educación de México, S.A. de C.V.<br>
+        Cita de apoyo: (Kendall & Kendall, 2011, pp. 39-40).<br>
+        Herramientas de apoyo utilizadas: Codex y ChatGPT.
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="workspace-header">
+        <div>
+          <p class="workspace-kicker">Lienzo activo</p>
+          <h2 id="workspaceTitle">Diagrama sin título</h2>
+          <p class="workspace-copy">
+            Arrastra nodos, elimina elementos cuando lo necesites y usa el color de la página para distinguir el nivel general del caso de uso.
+          </p>
+        </div>
+
+        <div class="workspace-stats">
+          <div class="stat-card">
+            <strong id="elementCounter">0</strong>
+            <span>Elementos</span>
+          </div>
+          <div class="stat-card">
+            <strong id="relationCounter">0</strong>
+            <span>Relaciones</span>
+          </div>
+        </div>
+      </header>
+
+      <section class="canvas-stage">
+        <div id="emptyState" class="empty-state" hidden>
+          <h3>Tu diagrama aparecerá aquí</h3>
+          <p>Crea una página desde la columna izquierda para empezar.</p>
+        </div>
+        <div id="pages" class="pages-host"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="confirmModal" class="modal-shell" hidden>
+    <div class="modal-backdrop" data-close-modal="true"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+      <p class="modal-kicker">Confirmación</p>
+      <h2 id="confirmTitle">Eliminar elemento</h2>
+      <p id="confirmMessage" class="modal-copy">Esta acción no se puede deshacer.</p>
+      <div class="modal-actions">
+        <button id="confirmCancelBtn" class="tool-button" type="button">Cancelar</button>
+        <button id="confirmAcceptBtn" class="tool-button danger-action" type="button">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
